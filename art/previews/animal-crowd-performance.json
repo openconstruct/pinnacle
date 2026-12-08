@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-11",
+  "gpu": "AMD Radeon 660M (ANGLE/radeonsi rembrandt LLVM 19.1.7)",
+  "fixture": "client/render/pipeline-check.html",
+  "floor": 1,
+  "population": 12,
+  "species": [
+    "wolf",
+    "cat",
+    "horse",
+    "monkey",
+    "ape",
+    "crocodile"
+  ],
+  "legacy_exact_stack_repaired": true,
+  "live_enemy_attacks": true,
+  "auto_walk": true,
+  "spell_stress_interval_ms": 160,
+  "audio": "running",
+  "streamed_music": true,
+  "ao": true,
+  "bloom": true,
+  "grading": true,
+  "fxaa": true,
+  "lantern_shadow": true,
+  "mean_fps": 71,
+  "median_ms": 13.9,
+  "p95_ms": 20.9,
+  "cpu_submit_ms": 12.88,
+  "frames": 1417,
+  "warmup_seconds": 3,
+  "measurement_seconds": 20,
+  "output": [
+    1280,
+    720
+  ],
+  "adaptive_internal_at_completion": [
+    832,
+    468
+  ],
+  "limitation": "Measured after adaptive resolution settled. Internal size is sampled at completion, not fixed throughout. Arithmetic mean FPS; not locked 60 or a hardware matrix. CPU submit includes graphics submission, not total asynchronous GPU completion. No user save writes.",
+  "other_gpu_previews_closed": true
+}

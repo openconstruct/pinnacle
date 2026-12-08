@@ -1,0 +1,4 @@
+Complete: 63 fps · median 13.90 ms · p95 21.00 ms · CPU submit 6.62 ms · 1280×720 output / 973×547 internal · AO on / bloom on · 1265 frames · stages input/snapshot 0.14 / world 0.20 / entities 0.70 / FX 0.10 / render 5.48 ms · passes beauty/AO/bloom/output/AA/shadow 5.28/0.07/0.09/0.01/0.02/1.06 ms
+73 fps · 870×490 internal · 603 draws · 661,032 triangles / all passes · 12 foes · 7 stress bolts · 114 textures · 420 geometries · audio running / music on
+ANGLE (AMD, AMD Radeon 660M (radeonsi rembrandt LLVM 19.1.7), OpenGL 4.6)
+12 bats (normal/giant/vampire); AI/player movement and six-school spell stress; lighting/AO/bloom/HUD/viewmodel/audio/music active. 3s warmup/20s measured; adaptive resolution.

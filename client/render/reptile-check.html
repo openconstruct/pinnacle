@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><base href="/"><title>Pinnacle — creature detail review</title>
+<style>body{margin:0;background:#171f27;color:#e3e4e1;font:14px system-ui}canvas{display:block;width:100vw;height:100vh}header{position:fixed;inset:0 0 auto;padding:12px 18px;background:#111923dc;display:flex;gap:18px;align-items:center}select{background:#29333b;color:#fff;padding:5px}#status{margin-left:auto}#labels{position:fixed;inset:0;pointer-events:none}#labels span{position:absolute;bottom:22px;transform:translateX(-50%);background:#111923cc;padding:8px 16px;text-transform:capitalize}</style>
+<script type="importmap">{"imports":{"three":"/client/vendor/three/build/three.module.js","three/addons/":"/client/vendor/three/examples/jsm/"}}</script></head>
+<body><canvas></canvas><div id="labels"></div><header><strong>Creature detail review</strong><label>View <select id="view"><option value="body">Full body</option><option value="head">Heads</option></select></label><label>Motion <select id="motion"><option>idle</option><option>walk</option><option>attack</option><option>death</option></select></label><label>Angle <select id="angle"><option value="three">Three-quarter</option><option value="side">Profile</option><option value="front">Front</option></select></label><label><input id="clay" type="checkbox">Clay</label><span id="status">Loading…</span></header>
+<script type="module">
+import * as THREE from 'three';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {getMesh} from './client/render/assets.js';import {cloneMaterials} from './client/render/dispose.js';import {finishCreature} from './client/render/finishes.js';import {setupEnvironment} from './client/render/environment.js';
+const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const env=new THREE.Scene();setupEnvironment(renderer,env);const cells=[];let last=0;const clay=new THREE.MeshStandardMaterial({color:0x677786,roughness:.84,envMapIntensity:.12,side:THREE.DoubleSide});
+function meshBounds(model,headOnly=false){const box=new THREE.Box3();model.updateMatrixWorld(true);model.traverse(o=>{if(!o.isSkinnedMesh)return;
+ const p=o.geometry.attributes.position,j=o.geometry.attributes.skinIndex,w=o.geometry.attributes.skinWeight,head=o.skeleton.bones.findIndex(b=>b.name==='head');
+ for(let i=0;i<p.count;i++){if(headOnly){let weight=0;for(let k=0;k<4;k++)if(j.getComponent(i,k)===head)weight+=w.getComponent(i,k);if(weight<.85)continue;}
+ const v=new THREE.Vector3();o.getVertexPosition(i,v);box.expandByPoint(v.applyMatrix4(o.matrixWorld));}
+ });return box;}
+for(const [i,kind] of ['newt','gecko','iguana'].entries()){
+ const asset=await getMesh('mesh_foe_'+kind);if(!asset)continue;
+ const model=cloneMaterials(clone(asset.group));finishCreature(model);model.traverse(o=>{if(o.isMesh)o.userData.reviewMaterials=o.material;});
+ const scene=new THREE.Scene();scene.background=new THREE.Color(i%2?0x242e37:0x1e2831);scene.environment=env.environment;scene.add(model);
+ scene.add(new THREE.HemisphereLight(0xdce9ef,0x6d5f4e,1.6));const key=new THREE.DirectionalLight(0xffe3be,3);key.position.set(2,3,-4);scene.add(key);const rim=new THREE.DirectionalLight(0xa8c9ed,1.7);rim.position.set(-2,2,2);scene.add(rim);
+ const body=meshBounds(model),head=meshBounds(model,true);head.max.z=head.min.z+(head.max.z-head.min.z)*.68;const camera=new THREE.PerspectiveCamera(35,1,.001,20),mixer=new THREE.AnimationMixer(model);
+ const clips=Object.values(asset.clips),actions=new Map(clips.map(clip=>[clip.name,mixer.clipAction(clip)]));actions.get('idle').play();
+ const label=document.createElement('span');label.textContent=kind;label.style.left=((i+.5)/3*100)+'%';document.querySelector('#labels').append(label);
+ cells.push({scene,model,body,head,camera,mixer,actions});
+}
+document.querySelector('#status').textContent='3 rebuilt creatures · production materials and rigs';
+document.querySelector('#clay').onchange=e=>{for(const c of cells)c.model.traverse(o=>{if(!o.isMesh)return;const natural=o.userData.reviewMaterials,convert=m=>e.target.checked&&!m.name.includes('_eye')?clay:m;o.material=Array.isArray(natural)?natural.map(convert):convert(natural);});};
+document.querySelector('#motion').onchange=e=>{for(const c of cells){c.mixer.stopAllAction();const action=c.actions.get(e.target.value);action.reset().setLoop(['idle','walk'].includes(e.target.value)?THREE.LoopRepeat:THREE.LoopOnce,Infinity);action.clampWhenFinished=true;action.play();}};
+function resize(){renderer.setSize(innerWidth,innerHeight,false);}addEventListener('resize',resize);resize();
+function frame(now){requestAnimationFrame(frame);const dt=last?Math.min(.05,(now-last)/1000):0;last=now;renderer.setScissorTest(true);const w=innerWidth/3,h=innerHeight;
+ cells.forEach((c,i)=>{c.mixer.update(dt);const box=document.querySelector('#view').value==='head'?c.head:c.body,center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+ c.camera.aspect=w/h;const angle=document.querySelector('#angle').value,dir=angle==='side'?new THREE.Vector3(1,.20,0):angle==='front'?new THREE.Vector3(0,.22,-1):new THREE.Vector3(.70,.30,-.72);dir.normalize();const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).normalize(),up=new THREE.Vector3().crossVectors(dir,right);const span=v=>(Math.abs(v.x)*size.x+Math.abs(v.y)*size.y+Math.abs(v.z)*size.z)*.5;const distance=(Math.max(span(up),span(right)/c.camera.aspect)/Math.tan(THREE.MathUtils.degToRad(c.camera.fov*.5))+span(dir))*1.12;c.camera.position.copy(center).add(dir.multiplyScalar(distance));c.camera.lookAt(center);c.camera.updateProjectionMatrix();
+ renderer.setViewport(i*w,0,w,h);renderer.setScissor(i*w,0,w,h);renderer.render(c.scene,c.camera);});
+}requestAnimationFrame(frame);
+</script></body></html>

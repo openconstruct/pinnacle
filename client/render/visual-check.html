@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/">
+<title>Pinnacle — renderer check</title>
+<style>body{margin:0;background:#111;color:#e1d8c5;font:13px system-ui}canvas{display:block;width:100vw;height:100vh}aside{position:fixed;top:12px;left:12px;background:#141b21dd;padding:12px;border:1px solid #75644c;border-radius:6px;max-width:calc(100vw - 50px)}label{display:inline-block;margin-right:12px}select,button{background:#242c33;color:inherit;padding:5px;border:1px solid #75644c}p{margin:8px 0 0;font-size:11px}</style>
+<script type="importmap">{"imports":{"three":"/client/vendor/three/build/three.module.js","three/addons/":"/client/vendor/three/examples/jsm/"}}</script></head>
+<body><canvas id="scene"></canvas><aside><label>Floor <select id="floor"><option value="1">1 · masonry</option><option value="60">60 · ballista theme</option><option value="101">101 · technology</option></select></label><label>Room <select id="room"></select></label><button id="angle">Change view</button><p id="report">Loading renderer…</p><p>Isolated visual check · generated layouts and actual game renderers · no saved-run changes</p></aside>
+<script type="module">
+import * as THREE from 'three';
+import {setupEnvironment} from './client/render/environment.js';
+import {WorldRenderer} from './client/render/world.js';
+import {EntityRenderer} from './client/render/entities.js';
+import {Post} from './client/render/post.js';
+import {setMaxAnisotropy} from './client/render/assets.js';
+import {generateFloor} from './sim/floorgen.js';
+import {Rng} from './sim/rng.js';
+const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:false});
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0a0c);scene.fog=new THREE.FogExp2(0x0a0a0c,.02);
+const reflectionTarget=setupEnvironment(renderer,scene);
+const camera=new THREE.PerspectiveCamera(75,1,.05,200);scene.add(camera);
+const light=new THREE.SpotLight(0xffead1,8,13,Math.PI*.37,.8,2);light.position.set(0,-.3,.08);light.target.position.set(0,-.2,-4);
+light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.camera.near=.1;light.shadow.camera.far=13;light.shadow.bias=-.0002;light.shadow.normalBias=.025;camera.add(light,light.target);
+const fill=new THREE.PointLight(0xffffff,5,11,2);fill.position.y=-.85;camera.add(fill);
+const world=new WorldRenderer(scene),entities=new EntityRenderer(scene),post=new Post(renderer,scene,camera);
+const floorSelect=document.querySelector('#floor'),roomSelect=document.querySelector('#room'),report=document.querySelector('#report');
+let floor,angle=0,frames=0,last=performance.now(),fps=0;
+function view(){const r=floor.plan.rooms[Number(roomSelect.value)];
+  const corner=angle%4;camera.position.set(r.x+(corner===0||corner===3 ? .8 : r.w-.8),1.65,r.z+(corner<2 ? .8 : r.h-.8));
+  const fire=floor.plan.props.find(p=>p.kind==='brazier'&&p.x>r.x&&p.x<r.x+r.w&&p.z>r.z&&p.z<r.z+r.h);
+  camera.lookAt(fire ? new THREE.Vector3(fire.x,1.1,fire.z) : new THREE.Vector3(r.x+r.w/2,1.4,r.z+r.h/2));
+}
+function build(){floor=generateFloor(new Rng(Number(floorSelect.value) === 60 ? 13 : 20261011),Number(floorSelect.value));world.setFloorplan(floor.plan);entities.setOccluders(floor.plan);post.setTheme(floor.plan.theme);
+  entities.clear();entities.sync({foes:floor.foes.map(f=>({...f,pos:[f.x,0,f.z]}))},0,0);
+  roomSelect.replaceChildren(...floor.plan.rooms.map((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+r.floorTex.replace('tex_floor_','');return o;}));
+  const fire=floor.plan.props.find(p=>p.kind==='brazier');
+  const fireRoom=fire&&floor.plan.rooms.findIndex(r=>fire.x>=r.x&&fire.x<r.x+r.w&&fire.z>=r.z&&fire.z<r.z+r.h);
+  roomSelect.value=String(fireRoom>=0?fireRoom:0);angle=0;view();}
+floorSelect.onchange=build;roomSelect.onchange=view;document.querySelector('#angle').onclick=()=>{angle++;view();};
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();post.setSize(innerWidth,innerHeight);}addEventListener('resize',resize);resize();build();
+function tick(now){const t=now/1000;world.update(1/60,t,camera.position.toArray());entities.sync({foes:floor.foes.map(f=>({...f,pos:[f.x,0,f.z]}))},1/60,t,camera.position.toArray());post.render();frames++;
+  if(now-last>1000){fps=Math.round(frames*1000/(now-last));frames=0;last=now;report.textContent=`${fps} fps · ${world.fires.length} fires · ${renderer.info.memory.textures} textures · ${renderer.info.memory.geometries} geometries · ${floor.plan.rooms[roomSelect.value].ceilTex}`;}
+  requestAnimationFrame(tick);}requestAnimationFrame(tick);
+</script></body></html>

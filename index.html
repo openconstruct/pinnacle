@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/client/render/combat-feedback.css">
+<title>PINNACLE — climb the Black Tower</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0a0a0c; height: 100%; overflow: hidden;
+    font-family: "Segoe UI", Verdana, sans-serif; color: #ddd; }
+  #stage { position: fixed; inset: 0; background: #0a0a0c; }
+  /* fullscreen (owner ruling 2026-10-04): the frame fills the window and the
+     render resolution follows via resize() in main.js — no letterbox. */
+  #frame { position: absolute; inset: 0; background: #000; }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .hud { position: absolute; pointer-events: none; z-index: 5; }
+  /* debug + message log live middle-left, small (owner: bottom-left covered
+     things; top stays clear). Log bottom-anchors at screen middle and grows
+     upward; readout sits right at the middle. */
+  #debug { left: 8px; top: 50%; font: 10px/1.4 monospace; color: #8f8; white-space: pre;
+    background: rgba(0,0,0,.45); padding: 4px 6px; border-radius: 4px; }
+  #crosshair { left: 50%; top: 50%; transform: translate(-50%,-50%); width: 22px; height: 22px;    filter: drop-shadow(0 0 2px #000);
+    background:
+      linear-gradient(#fff,#fff) center top / 2px 7px no-repeat,
+      linear-gradient(#fff,#fff) center bottom / 2px 7px no-repeat,
+      linear-gradient(#fff,#fff) left center / 7px 2px no-repeat,
+      linear-gradient(#fff,#fff) right center / 7px 2px no-repeat,
+      radial-gradient(#fff 45%, transparent 50%) center / 4px 4px no-repeat; }
+  #lockhint { left: 50%; bottom: 116px; transform: translateX(-50%);
+    background: none; border: none; padding: 0;
+    font: 11px sans-serif; color: rgba(255,233,168,.5); text-shadow: 0 1px 2px #000;
+    display: none; align-items: center; justify-content: center; }
+  #compass { left: 50%; top: 6px; transform: translateX(-50%); width: 440px; height: 89px;
+    /* dark grey backing at 40% under the brass frame (owner: make it pop) —
+       the cframe art is mostly transparent line work, so this fills behind it */
+    background: url(art/ui/ui_cframe.png) center / 100% 100% no-repeat, rgba(20,20,24,.25);
+    border-radius: 8px;
+    font: 12px/89px monospace; text-align: center; letter-spacing: 2px; color: #cde; }
+  /* stairs tracker: fixed mid-screen (owner ruling) — gold arrow + distance */
+  #stairtracker { left: 50%; top: 57%; transform: translateX(-50%);
+    font: bold 14px monospace; letter-spacing: 1px; color: #ffd76a;
+    text-shadow: 0 0 4px #000, 0 1px 2px #000; display: none;
+    align-items: center; justify-content: center; }
+  /* brass & glass vials (DELTA-HUD 2026-10-05), flanking the action bars:
+     fill = plain rectangle (hud.js sets height %) clipped by ui_vial_mask in
+     the frame's coordinate space; the brass/glass frame draws on top */
+  /* vials at art-intended size (owner: "I didn't want them smaller") — the
+     FIX was the liquid, not the tube: the glass interior spans only
+     17.5%–80.3% of the sprite (measured from ui_vial_mask), so the fill maps
+     onto the interior band exactly. --lvl is the raw hp/mp % from hud.js. */
+  .vial { position: absolute; bottom: 10px; width: 78px; height: 140px; }
+  #hpvial { left: calc(50% - 488px); }
+  #mpvial { left: calc(50% + 410px); }
+  .vial .vialclip { position: absolute; inset: 0;
+    -webkit-mask: url(art/ui/ui_vial_mask.png) center / 100% 100% no-repeat;
+    mask: url(art/ui/ui_vial_mask.png) center / 100% 100% no-repeat; }
+  .vial .fill { position: absolute; bottom: 19.7%; left: 22%; right: 22%;
+    height: calc(var(--lvl, 0%) * 0.628); } /* sides inset (owner): the glass interior is
+      67% of the sprite — the fill must be narrower than THAT to leave a gap to the walls */
+  #hpvial .fill { background: linear-gradient(#e2544e, #7d1717); }
+  #mpvial .fill { background: linear-gradient(#4d7fe6, #16296e); }
+  /* cylindrical shading INSIDE the liquid (owner 2026-10-05): dark edges, bright
+     highlight column, top light — lives INSIDE .fill so it only shades the
+     liquid column and never veils the empty glass beside it */
+  .vial .shade { position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg,
+        rgba(0,0,0,.60) 0%, rgba(0,0,0,.14) 16%, rgba(255,255,255,.30) 31%,
+        rgba(255,255,255,.04) 46%, rgba(0,0,0,.20) 72%, rgba(0,0,0,.60) 100%),
+      linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,0) 28%, rgba(0,0,0,.26)); }
+  .vial img.frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #xpbar { left: 50%; bottom: 86px; transform: translateX(-50%); width: 420px; height: 6px;
+    background: #222; border: 1px solid #444; border-radius: 3px; }
+  #xpfill { height: 100%; width: 0%; background: linear-gradient(90deg, #7fd75a, #e8c35a); border-radius: 3px; }
+  /* action bars (DELTA-HUD brass slots — identical registration across states,
+     so the active slot pops via transform instead of a size change). No plate
+     box behind them (owner: "just the bars themselves"). */
+  .bars { position: absolute; bottom: 10px; display: flex; gap: 4px; }
+  .barname { position: absolute; bottom: 98px; width: 330px; text-align: left; font: bold 12px monospace;
+    color: #ffe9a8; text-shadow: 0 0 4px #000, 0 1px 2px #000; pointer-events: none; padding-left: 4px; }
+  #nameL { left: 50%; transform: translateX(-108%); }
+  #nameR { left: 50%; transform: translateX(8%); }
+  #barL { left: 50%; transform: translateX(-108%); }
+  #barR { left: 50%; transform: translateX(8%); }
+  /* bars stay clickable above the inventory/spellbook panel (right-click unloads) */
+  body:has(#panelScreen:not(.hidden)) .bars, body:has(#panelScreen:not(.hidden)) .barname { z-index: 21; }
+  .slot { width: 56px; height: 56px; background: url(art/ui/ui_slot_empty.png) center / 100% 100% no-repeat;
+    border: none; border-radius: 0; position: relative; pointer-events: auto; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font: 10px monospace; color: #aaa;
+    overflow: hidden; }
+  .slot.loaded { background-image: url(art/ui/ui_slot_loaded.png); }
+  .slot.active { background-image: url(art/ui/ui_slot_active.png); color: #fff;
+    transform: scale(1.14); z-index: 2; }
+  .slot img { max-width: 90%; max-height: 90%; image-rendering: auto; }
+  .slot .cd { position: absolute; inset: 0; background: rgba(0,0,0,.65); transform-origin: bottom;
+    pointer-events: none; }
+  .slot .dur { position: absolute; bottom: 0; left: 0; height: 3px; background: #7fd75a; }
+  .slot .rim { position: absolute; inset: 0; border: 2px solid transparent; border-radius: 4px;
+    pointer-events: none; }
+  /* top-left status cluster (owner 2026-10-08: the compass shows direction only) */
+  #floorlv { left: 12px; top: 10px; font: bold 13px monospace; letter-spacing: 1px; color: #e8d9a8;
+    text-shadow: 0 1px 3px #000; pointer-events: none; }
+  #buffs { left: 12px; top: 34px; display: flex; gap: 6px; }
+  .buff { width: 34px; height: 34px; border-radius: 50%; border: 2px solid; font: 9px monospace;
+    display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); color: #fff; }
+  #map { right: 0; top: 0; width: 640px; height: 360px;
+    background: rgba(5,5,8,.22); border: 2px solid #666;
+    display: none; z-index: 6; } /* translucent (owner 2026-10-05: play with it out — overrides §4.5 "opaque") */
+  #map canvas { width: 100%; height: 100%; }
+  #log { left: 12px; bottom: 50%; width: 300px; font: 10px/1.5 monospace; color: #bcb;
+    text-shadow: 0 1px 2px #000; }
+  #log div { opacity: .95; }
+  #toast { left: 50%; top: 30%; transform: translateX(-50%); font: bold 22px serif; color: #ffe9a8;
+    text-shadow: 0 0 12px #000, 0 0 30px #a80; text-align: center; }
+  #netbanner { left: 50%; top: 12%; transform: translateX(-50%); font: bold 18px monospace; color: #fff;
+    background: rgba(160,30,20,.85); padding: 8px 18px; border-radius: 6px; z-index: 5; }
+  #netbanner.hidden { display: none; }
+  #floorsum { left: 16px; bottom: 120px; font: 13px monospace; color: #ddd; background: rgba(0,0,0,.7);
+    border: 1px solid #555; padding: 8px 12px; pointer-events: none; }
+  #floorsum.hidden { display: none; }
+  #floorsum td { padding: 1px 8px; text-align: right; } #floorsum td:first-child { text-align: left; }
+  #actprompt { left: 50%; top: 58%; transform: translateX(-50%); font: bold 16px monospace; color: #bfe8ff;
+    text-shadow: 0 0 6px #000; text-align: center; }
+  #floaters { inset: 0; overflow: hidden; }
+  .floater { position: absolute; font: bold 14px monospace; color: #ffd76a;
+    text-shadow: 0 0 4px #000; transition: transform 1s, opacity 1s; }
+  /* screens */
+  .screen { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: rgba(4,4,8,.92); }
+  .screen h1 { font: 64px Georgia, serif; letter-spacing: 14px; color: #e8c35a; margin: 0 0 6px;
+    text-shadow: 0 0 24px #a80; }
+  .screen h2 { font: 15px Georgia, serif; color: #9aa; font-style: italic; margin: 0 0 26px; }
+  .screen button { pointer-events: auto; font: 16px sans-serif; padding: 10px 34px; margin: 6px;
+    background: #1a1a22; color: #ffe9a8; border: 1px solid #a80; border-radius: 6px; cursor: pointer; }
+  .screen button:hover { background: #2a2416; }
+  .screen .row { display: flex; gap: 12px; margin: 6px; align-items: center; }
+  .screen input[type=text] { pointer-events: auto; font-size: 15px; padding: 6px 10px; width: 220px;
+    background: #111; color: #fff; border: 1px solid #555; border-radius: 4px; }
+  .racecard { pointer-events: auto; border: 2px solid #444; border-radius: 8px; padding: 12px 18px;
+    width: 240px; cursor: pointer; background: #101014; }
+  .racecard.sel { border-color: #e8c35a; background: #1a160e; }
+  /* controller menu focus (d-pad) */
+  .screen button.focused, .screen button:focus, .racecard.focused, .racecard:focus {
+    outline: 2px solid #e8c35a; outline-offset: 2px; }
+  .racecard h3 { margin: 0 0 6px; }
+  .racecard p { font-size: 12px; color: #aaa; margin: 2px 0; }
+  /* orb color picker: 24 bright swatches on the title screen */
+  .swatch { pointer-events: auto; width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid #444; cursor: pointer; padding: 0; margin: 0; }
+  .swatch:hover { border-color: #999; }
+  .swatch.sel { border-color: #e8c35a; box-shadow: 0 0 8px currentColor; }
+  #panel { max-height: 60%; overflow: auto; background: #0c0c10; border: 1px solid #444;
+    padding: 12px 18px; width: 640px; max-width: 96vw; box-sizing: border-box; font-size: 13px; }
+  #panel table { border-collapse: collapse; width: 100%; }
+  #panel td, #panel th { border-bottom: 1px solid #333; padding: 3px 8px; text-align: left; }
+  /* paperdoll + inventory grid (owner: "a proper inventory, not just a list") */
+  #invwrap { display: flex; gap: 16px; align-items: flex-start; }
+  .dollcols { display: flex; gap: 8px; }
+  .dollcol { display: flex; flex-direction: column; gap: 4px; }
+  .dollslot { width: 54px; height: 54px; border: 1px solid #555; border-radius: 6px;
+    background: #101014; cursor: default; display: flex; align-items: center;
+    justify-content: center; font: 9px monospace; color: #6a6a72; overflow: hidden;
+    position: relative; }
+  .dollslot.filled { cursor: pointer; border-color: #7fd75a; }
+  .dollslot.filled:hover { border-color: #ffe9a8; }
+  .dollslot img { max-width: 90%; max-height: 90%; }
+  .dollslot img.pict { position: absolute; inset: 0; width: 100%; height: 100%;
+    max-width: none; max-height: none; } /* empty-slot pictograms (54×54 art) cover the word */
+  .dollslot .lbl { text-align: center; padding: 2px; line-height: 1.2; }
+  #invgrid { display: flex; flex-wrap: wrap; gap: 6px; width: 432px; max-height: 320px;
+    overflow-y: auto; align-content: flex-start; padding: 6px; background: #0a0a0e;
+    border: 1px solid #333; border-radius: 6px; }
+  .invcell { width: 54px; height: 54px; border: 2px solid #444; border-radius: 6px;
+    background: #101014; position: relative; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font: 9px monospace; color: #888;
+    overflow: hidden; }
+  .invcell:hover { border-color: #999; }
+  .invcell.sel { border-color: #e8c35a; }
+  .invcell.worn { border-color: #7fd75a; }
+  .invcell img { max-width: 90%; max-height: 90%; }
+  .invdetail { margin-top: 8px; width: 444px; font-size: 12px; background: #0a0a0e;
+    border: 1px solid #333; border-radius: 6px; padding: 8px 10px; min-height: 46px; }
+  .invdetail button { font-size: 12px; padding: 4px 12px; margin: 4px 6px 0 0;
+    background: #1a1a22; color: #ffe9a8; border: 1px solid #a80; border-radius: 4px;
+    cursor: pointer; }
+  .invdetail button:hover { background: #2a2416; }
+  .invdetail .stat { color: #9fd0ff; margin: 2px 0; }
+  .invdetail .discard { border-color: #777; color: #ccc; }
+  .invdetail .danger { border-color: #a33; color: #ff9a9a; }
+  .invdetail .danger:hover { background: #3a1616; }
+  /* light-orb color: a box that opens from the title's Set color button */
+  .colordot { display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    border: 1px solid #777; margin-left: 6px; vertical-align: -1px; background: #fff; }
+  #colorBox { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+    background: #0c0c10; border: 1px solid #a80; border-radius: 8px; padding: 14px 18px 10px;
+    box-shadow: 0 0 40px rgba(0,0,0,.8); text-align: center; }
+  #colorBox h3 { margin: 0 0 10px; font: 16px Georgia, serif; color: #e8c35a; }
+  #colorRow { display: flex; gap: 8px; flex-wrap: wrap; max-width: 330px; justify-content: center; margin-bottom: 6px; }
+  .screen #colorRow button.swatch { width: 30px; height: 30px; padding: 0; margin: 0; border-radius: 50%;
+    border: 2px solid #444; } /* beat the generic .screen button padding */
+  .screen #colorRow button.swatch.sel { border-color: #e8c35a; }
+  /* party lobby */
+  #lobbyList { display: flex; flex-direction: column; gap: 6px; min-width: 320px; margin: 6px 0 14px; }
+  .member { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid #333;
+    border-radius: 6px; background: #101014; font-size: 15px; }
+  .member .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #555; }
+  .member .race { color: #8a9; font-size: 12px; margin-left: auto; }
+  .member .hosttag { color: #e8c35a; font-size: 11px; letter-spacing: 1px; }
+  .member.empty { color: #555; border-style: dashed; }
+  .screen input[type=password] { pointer-events: auto; font-size: 15px; padding: 6px 10px; width: 220px;
+    background: #111; color: #fff; border: 1px solid #555; border-radius: 4px; }
+  #panel code { background: #1a1a22; padding: 1px 5px; border-radius: 3px; }
+  .hidden { display: none !important; }
+</style>
+<link rel="stylesheet" href="./client/ui/theme.css">
+<script type="importmap">
+{ "imports": {
+    "three": "./client/vendor/three/build/three.module.js",
+    "three/addons/": "./client/vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div class="hud" id="debug"></div>
+  <div class="hud" id="crosshair"></div>
+  <div class="hud" id="stairtracker"></div>
+  <div class="hud" id="lockhint">CLICK TO CAPTURE MOUSE · Esc releases</div>
+  <div class="hud" id="compass">N · E · S · W</div>
+  <div class="hud" id="floorlv"></div>
+  <div class="hud" id="buffs"></div>
+  <div class="hud vial" id="hpvial">
+    <div class="vialclip"><div class="fill" id="hpfill"><div class="shade"></div></div></div>
+    <img class="frame" src="art/ui/ui_hp_frame.png" alt="">
+  </div>
+  <div class="hud vial" id="mpvial">
+    <div class="vialclip"><div class="fill" id="mpfill"><div class="shade"></div></div></div>
+    <img class="frame" src="art/ui/ui_mp_frame.png" alt="">
+  </div>
+  <div class="hud" id="xpbar"><div id="xpfill"></div></div>
+  <div class="hud barname" id="nameL"></div><div class="hud barname" id="nameR"></div>
+  <div class="hud bars" id="barL"></div>
+  <div class="hud bars" id="barR"></div>
+  <div class="hud" id="log"></div>
+  <div class="hud" id="toast"></div>
+  <div class="hud" id="actprompt"></div>
+  <div class="hud hidden" id="floorsum"></div>
+  <div class="hud hidden" id="netbanner">Connection lost — reconnecting…</div>
+  <div class="combat-feedback" id="combatFeedback" hidden aria-hidden="true"><div data-feedback="injury"></div><div data-feedback="poison"></div><div data-feedback="burn"></div><div data-feedback="reward"></div><div data-feedback="hit"></div></div>
+  <div class="hud" id="floaters"></div>
+  <div class="hud" id="map"><canvas id="mapcanvas" width="640" height="360"></canvas></div>
+  <div class="screen" id="title">
+    <div class="title-layout">
+      <div class="title-topline eyebrow">The Black Tower awaits</div>
+      <div class="title-content">
+        <svg class="tower-seal" viewBox="0 0 40 48" fill="none" aria-hidden="true"><path d="M20 2 37 12v24L20 46 3 36V12Z" stroke="currentColor" opacity=".5"/><path d="M12 34h16M14 34V16l6-6 6 6v18M18 34V23h4v11M14 18h12M20 10V6" stroke="currentColor" stroke-width="1.3"/></svg>
+        <h1>PINNACLE</h1>
+        <h2>You are not the first. You hope to be the last.</h2>
+        <div class="title-rule" aria-hidden="true"></div>
+        <nav class="title-menu" aria-label="Main menu">
+          <button id="btnSolo" class="primary">Single player <span class="menu-arrow" aria-hidden="true">↗</span></button>
+          <button id="btnContinue">Continue <span class="menu-arrow" aria-hidden="true">→</span></button>
+          <div class="party-actions"><button id="btnCreate">Create party</button><button id="btnJoin">Join party</button></div>
+          <div class="menu-utilities"><button id="btnScores">Highscores</button><button id="btnOptions">Options</button><button id="btnColor">Set color <span id="colorDot" class="colordot"></span></button></div>
+        </nav>
+      </div>
+      <div class="title-footer">
+        <details class="controls-guide"><summary>How to play <span aria-hidden="true">·</span> keyboard &amp; mouse</summary>
+          <p><kbd>WASD</kbd> move · mouse look · click the world to capture the mouse · <kbd>Esc</kbd> releases / menu<br>
+          <kbd>LMB</kbd> / <kbd>RMB</kbd> attack · <kbd>Space</kbd> jump · <kbd>Ctrl</kbd> crouch · <kbd>E</kbd> interact<br>
+          <kbd>M</kbd> map · <kbd>I</kbd> inventory · <kbd>C</kbd> character · <kbd>Tab</kbd> spells<br>
+          <kbd>1</kbd> / <kbd>2</kbd> left item · wheel right item · <kbd>N</kbd> mute · <kbd>F</kbd> fullscreen · <kbd>F3</kbd> debug</p>
+        </details>
+        <p>A first-person roguelike · Solo or co-op</p>
+      </div>
+    </div>
+    <aside class="tower-caption"><span class="eyebrow">Theratis · The Black Tower</span>Beyond the stone.<br>Above the forgotten.<br>One more floor.</aside>
+    <div id="colorBox" class="hidden" role="dialog" aria-modal="true" aria-label="Your light-orb color">
+      <h3>Your light-orb color</h3><div id="colorRow"></div><button id="btnColorClose">Close</button>
+    </div>
+  </div>
+  <div class="screen hidden" id="creation">
+    <span class="eyebrow">Your ascent begins here</span>
+    <h1 style="font-size:36px">CHOOSE YOUR BLOOD</h1>
+    <p class="creation-intro">Choose a lineage. Name your hero. Make the climb your own.</p>
+    <div class="row race-choices">
+      <div class="racecard" id="cardDwarf" role="button" tabindex="0" aria-pressed="true"><img class="race-emblem" src="art/ui/ui_sigil_ballista.png" alt=""><h3>Dwarf</h3><span class="race-school">Ballista · Stone &amp; metal</span>
+        <p>+3 Str · +1 Vit · +1 Kno</p><p>−3 Con · −1 Int · −1 Agi</p>
+        <p class="race-flavor">Fastest THAC0. The melee blood.</p></div>
+      <div class="racecard" id="cardElf" role="button" tabindex="0" aria-pressed="false"><img class="race-emblem" src="art/ui/ui_sigil_plasma.png" alt=""><h3>Elf</h3><span class="race-school">Plasma · Fire &amp; lightning</span>
+        <p>+3 Con · +1 Agi · +1 Int</p><p>−3 Str · −1 Vit · −1 Kno</p>
+        <p class="race-flavor">Archers and casters. Slow blade, fast mind.</p></div>
+      <div class="racecard" id="cardHuman" role="button" tabindex="0" aria-pressed="false"><img class="race-emblem" src="art/ui/ui_compass_rose.png" alt=""><h3>Human</h3><span class="race-school">An unwritten destiny</span>
+        <p>Flat <b>9</b> in every attribute</p><p>No fixed school — one is chosen at random each run.</p>
+        <p class="race-flavor">The unmarked blood. Whatever you are, you spent to become.</p></div>
+    </div>
+    <div class="row hero-name-row"><label for="heroName">Hero name</label><input type="text" id="heroName" maxlength="16" placeholder="Name your hero"><button id="btnName" title="Random name" aria-label="Random name">↻</button></div>
+    <div class="row" id="attrSpend"></div>
+    <div class="row hidden" id="pwRow"><label for="partyPassword" style="color:#ffe9a8">Server password</label>
+      <input type="password" id="partyPassword" maxlength="64" placeholder="ask the host">
+      <span id="pwMsg" style="color:#ff6a5a;font-size:13px"></span></div>
+    <div class="row"><button class="primary" id="btnStart">Enter the Tower</button><button id="btnBack">Back</button></div>
+  </div>
+  <div class="screen hidden" id="death">
+    <h1 style="font-size:40px">YOU WERE NOT THE FIRST</h1>
+    <h2 id="epitaph"></h2>
+    <div id="deathstats"></div>
+    <button class="primary" id="btnAgain">New Run</button>
+    <button id="btnTitle">Title</button>
+  </div>
+  <div class="screen hidden" id="lobby">
+    <h1 style="font-size:40px">THE PARTY</h1>
+    <h2 id="lobbyInfo">Connecting…</h2>
+    <div id="lobbyList"></div>
+    <div class="row"><button id="btnLobbyStart" class="primary hidden">Start the run</button><button id="btnLobbyLeave">Leave</button></div>
+  </div>
+  <div class="screen hidden" id="pausemenu">
+    <h1 style="font-size:44px">PAUSED</h1>
+    <button class="primary" id="btnResume">Resume</button>
+    <button id="btnPauseOptions">Options</button>
+    <button id="btnQuitRun">Quit to Title</button>
+    <div class="row" style="margin-top:16px"><small style="color:#8a9">Esc or Resume returns to the game</small></div>
+  </div>
+  <div class="screen hidden" id="panelScreen"><div id="panel"></div>
+    <div class="row"><button id="btnPanelClose">Close</button></div></div>
+</div></div>
+<script type="module" src="./client/main.js"></script>
+</body>
+</html>

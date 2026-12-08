@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Pinnacle surface regression</title><style>body{background:#171c22;color:#e4e8ec;font:16px system-ui;padding:24px}pre{white-space:pre-wrap}canvas{width:256px;height:256px}</style><script type="importmap">{"imports":{"three":"/client/vendor/three/build/three.module.js"}}</script></head><body><h1>Surface shading checks</h1><pre id="result">Running GPU checks…</pre><script type="module">
+import * as THREE from 'three';
+import {addSurfaceRelief} from './surface-relief.js';
+const result=document.querySelector('#result'),lines=[];
+const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setSize(256,256);document.body.append(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);camera.position.z=2;
+const shader={vertexShader:'varying vec3 vViewPosition;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vViewPosition=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 vViewPosition;uniform float slope;uniform float direction;void main(){vec3 normal=vec3(0.,0.,1.);float faceDirection=direction;\n#include <normal_fragment_maps>\ngl_FragColor=vec4(normal*.5+.5,1.);}',uniforms:{slope:{value:.5},direction:{value:1}}};
+addSurfaceRelief(shader,'-vViewPosition.x*slope');shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','');
+const mat=new THREE.ShaderMaterial(shader),mesh=new THREE.Mesh(new THREE.PlaneGeometry(8,8),mat);scene.add(mesh);
+function sample(size,extent=1,slope=.5,direction=1){camera.left=camera.bottom=-extent;camera.right=camera.top=extent;camera.updateProjectionMatrix();mat.uniforms.slope.value=slope;mat.uniforms.direction.value=direction;const rt=new THREE.WebGLRenderTarget(size,size);renderer.setRenderTarget(rt);renderer.render(scene,camera);const pixel=new Uint8Array(4);renderer.readRenderTargetPixels(rt,size>>1,size>>1,1,1,pixel);rt.dispose();return [...pixel.slice(0,3)].map(v=>v/255*2-1);}
+function near(a,b){return a.every((v,i)=>Number.isFinite(v)&&Math.abs(v-b[i])<.015);}
+function check(label,test){if(!test)throw Error(label);lines.push('PASS '+label);}
+try{
+const expected=[-.5/Math.sqrt(1.25),0,1/Math.sqrt(1.25)];
+check('Analytical half-unit surface slope',near(sample(64),expected));
+check('Same relief at 64, 128 and 256 pixel render sizes',[64,128,256].every(n=>near(sample(n),expected)));
+check('Same relief at three camera scales',[.5,1,2].every(n=>near(sample(128,n),expected)));
+check('Flat surface remains flat',near(sample(128,1,0),[0,0,1]));
+check('Steep relief is bounded to avoid sparkling',near(sample(128,1,20),[-.6,0,.8]));
+check('Back-face derivative orientation remains finite',near(sample(128,1,.5,-1),[-expected[0],0,expected[2]]));
+renderer.setRenderTarget(null);renderer.render(scene,camera);lines.push('6 GPU surface checks passed.');
+}catch(e){lines.push('FAIL '+e.message);}
+result.textContent=lines.join('\n');
+</script></body></html>

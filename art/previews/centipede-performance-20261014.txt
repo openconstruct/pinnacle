@@ -1,0 +1,5 @@
+Twelve centipedes, active AI/player movement and six-school spell stress. Actual sim/input/HUD/entities/viewmodel/FX/lighting/post/audio/music. Adaptive graphics; AO/bloom on; 3s warmup, 20s measured.
+Complete: 64 fps · median 13.90 ms · p95 20.90 ms · CPU submit 7.79 ms · 1280×720 output / 973×547 internal · AO on / bloom on · 1286 frames · stages input/snapshot 0.18 / world 0.23 / entities 1.66 / FX 0.09 / render 5.62 ms · passes beauty/AO/bloom/output/AA/shadow 5.42/0.07/0.10/0.01/0.02/1.35 ms
+Live report after completion: 70 fps · 1024×576 internal · 543 draws · 544,542 triangles / all passes · 12 foes · 6 stress bolts · 114 textures · 427 geometries · audio running / music on
+ANGLE (AMD, AMD Radeon 660M (radeonsi rembrandt LLVM 19.1.7), OpenGL 4.6)
+Scene-specific adaptive average; not native/locked 60 fps or a controlled comparison.

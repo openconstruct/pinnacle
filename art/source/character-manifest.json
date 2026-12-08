@@ -1,0 +1,38 @@
+[
+  {
+    "name": "mesh_char_human_robes",
+    "triangles": 16332,
+    "bones": 14,
+    "height": 1.68
+  },
+  {
+    "name": "mesh_char_human_pants",
+    "triangles": 18600,
+    "bones": 14,
+    "height": 1.68
+  },
+  {
+    "name": "mesh_char_elf_robes",
+    "triangles": 16332,
+    "bones": 14,
+    "height": 1.78
+  },
+  {
+    "name": "mesh_char_elf_pants",
+    "triangles": 18600,
+    "bones": 14,
+    "height": 1.78
+  },
+  {
+    "name": "mesh_char_dwarf_robes",
+    "triangles": 17232,
+    "bones": 14,
+    "height": 1.29
+  },
+  {
+    "name": "mesh_char_dwarf_pants",
+    "triangles": 19500,
+    "bones": 14,
+    "height": 1.29
+  }
+]

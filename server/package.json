@@ -1,0 +1,13 @@
+{
+  "name": "pinnacle-server",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "PINNACLE — authoritative co-op server + static client host (one process, one port).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.22.0"
+  }
+}

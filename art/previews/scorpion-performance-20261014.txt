@@ -1,0 +1,5 @@
+Twelve scorpions; active AI and player movement; six-school spell stress; actual sim/input/HUD/entities/viewmodel/FX/lighting/post/audio/music. AO and bloom on. Adaptive quality. 3-second warmup, 20-second measured window.
+Complete: 60 fps · median 16.70 ms · p95 16.80 ms · CPU submit 7.39 ms · 1280×720 output / 1075×605 internal · AO on / bloom on · 1196 frames · stages input/snapshot 0.13 / world 0.20 / entities 0.86 / FX 0.10 / render 6.09 ms · passes beauty/AO/bloom/output/AA/shadow 5.89/0.07/0.10/0.01/0.02/1.19 ms
+Live report after completion: 60 fps · 1075×605 internal · 405 draws · 525,606 triangles / all passes · 12 foes · 7 stress bolts · 114 textures · 485 geometries · audio running / music on
+ANGLE (AMD, AMD Radeon 660M (radeonsi rembrandt LLVM 19.1.7), OpenGL 4.6)
+Scene-specific adaptive result; not native or locked 60 fps or a controlled comparison.

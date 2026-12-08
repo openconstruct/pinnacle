@@ -1,0 +1,4 @@
+Complete: 67 fps · median 13.90 ms · p95 20.90 ms · CPU submit 7.93 ms · 1280×720 output / 832×468 internal · AO on / bloom on · 1340 frames · stages input/snapshot 0.17 / world 0.22 / entities 0.95 / FX 0.14 / render 6.44 ms · passes beauty/AO/bloom/output/AA/shadow 6.20/0.08/0.12/0.01/0.02/1.38 ms
+68 fps · 832×468 internal · 603 draws · 535,320 triangles / all passes · 12 foes · 6 stress bolts · 122 textures · 436 geometries · audio running / music on
+ANGLE (AMD, AMD Radeon 660M (radeonsi rembrandt LLVM 19.1.7), OpenGL 4.6)
+12 small creatures; AI/player movement and six-school spell stress; lighting/AO/bloom/HUD/viewmodel/audio/music active. 3s warmup/20s measured, adaptive resolution.

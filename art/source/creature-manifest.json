@@ -1,0 +1,102 @@
+[
+  {
+    "name": "mesh_foe_rat",
+    "triangles": 13910,
+    "bones": 15,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_fox",
+    "triangles": 14826,
+    "bones": 24,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ],
+    "source": "Khronos Fox / PixelMannen / tomkranis / AsoboStudio / scurest; original Pinnacle facial refinements"
+  },
+  {
+    "name": "mesh_foe_jackal",
+    "triangles": 14826,
+    "bones": 24,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ],
+    "source": "Khronos Fox / PixelMannen / tomkranis / AsoboStudio / scurest; original Pinnacle facial refinements"
+  },
+  {
+    "name": "mesh_foe_wolf",
+    "triangles": 14826,
+    "bones": 24,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ],
+    "source": "Khronos Fox / PixelMannen / tomkranis / AsoboStudio / scurest; original Pinnacle facial refinements"
+  },
+  {
+    "name": "mesh_foe_dog",
+    "triangles": 14826,
+    "bones": 24,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ],
+    "source": "Khronos Fox / PixelMannen / tomkranis / AsoboStudio / scurest; original Pinnacle facial refinements"
+  },
+  {
+    "name": "mesh_foe_cat",
+    "triangles": 13098,
+    "bones": 15,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_jaguar",
+    "triangles": 13100,
+    "bones": 15,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_tiger",
+    "triangles": 13148,
+    "bones": 15,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  }
+]

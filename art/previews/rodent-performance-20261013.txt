@@ -1,0 +1,4 @@
+Complete: 63 fps · median 13.90 ms · p95 21.00 ms · CPU submit 7.34 ms · 1280×720 output / 1075×605 internal · AO on / bloom on · 1270 frames · stages input/snapshot 0.12 / world 0.21 / entities 0.69 / FX 0.09 / render 6.23 ms · passes beauty/AO/bloom/output/AA/shadow 6.05/0.06/0.09/0.01/0.02/1.09 ms
+73 fps · 973×547 internal · 643 draws · 680,879 triangles / all passes · 12 foes · 7 stress bolts · 121 textures · 507 geometries · audio running / music on
+ANGLE (AMD, AMD Radeon 660M (radeonsi rembrandt LLVM 19.1.7), OpenGL 4.6)
+Twelve rats, moving AI and player auto walk, six-school spell stress; full post/HUD/viewmodel/audio/music active; 3s warmup then 20s sample.

@@ -1,0 +1,4 @@
+Complete: 68 fps · median 13.90 ms · p95 20.90 ms · CPU submit 7.85 ms · 1280×720 output / 973×547 internal · AO on / bloom on · 1366 frames · stages input/snapshot 0.12 / world 0.20 / entities 0.84 / FX 0.10 / render 6.59 ms · passes beauty/AO/bloom/output/AA/shadow 6.38/0.07/0.10/0.01/0.02/1.20 ms
+65 fps · 832×468 internal · 605 draws · 745,571 triangles / all passes · 12 foes · 6 stress bolts · 119 textures · 462 geometries · audio running / music on
+ANGLE (AMD, AMD Radeon 660M (radeonsi rembrandt LLVM 19.1.7), OpenGL 4.6)
+Twelve canids, AI/player movement and six-school spell stress; lighting/post/HUD/viewmodel/audio/music active; 3s warmup/20s measured. Adaptive resolution enabled.

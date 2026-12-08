@@ -1,0 +1,1 @@
+Complete: 51 fps · median 20.90 ms · p95 27.80 ms · CPU submit 11.09 ms · 1280×720 output / 832×468 internal · AO on / bloom on · 1013 frames · stages input/snapshot 0.17 / world 0.30 / entities 0.99 / FX 0.17 / render 9.47 ms · passes beauty/AO/bloom/output/AA/shadow 9.24/0.08/0.10/0.01/0.02/2.63 ms

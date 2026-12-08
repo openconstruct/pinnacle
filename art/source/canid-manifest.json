@@ -1,0 +1,54 @@
+[
+  {
+    "name": "mesh_foe_fox",
+    "triangles": 14826,
+    "bones": 24,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ],
+    "source": "Khronos Fox / PixelMannen / tomkranis / AsoboStudio / scurest; original Pinnacle facial refinements"
+  },
+  {
+    "name": "mesh_foe_jackal",
+    "triangles": 14826,
+    "bones": 24,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ],
+    "source": "Khronos Fox / PixelMannen / tomkranis / AsoboStudio / scurest; original Pinnacle facial refinements"
+  },
+  {
+    "name": "mesh_foe_wolf",
+    "triangles": 14826,
+    "bones": 24,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ],
+    "source": "Khronos Fox / PixelMannen / tomkranis / AsoboStudio / scurest; original Pinnacle facial refinements"
+  },
+  {
+    "name": "mesh_foe_dog",
+    "triangles": 14826,
+    "bones": 24,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ],
+    "source": "Khronos Fox / PixelMannen / tomkranis / AsoboStudio / scurest; original Pinnacle facial refinements"
+  }
+]

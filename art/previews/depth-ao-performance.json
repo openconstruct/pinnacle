@@ -1,0 +1,7 @@
+{
+  "date": "2026-10-11",
+  "gpu": "AMD Radeon 660M / ANGLE radeonsi rembrandt",
+  "adaptive": "Complete: 62 fps · median 14.00 ms · p95 20.90 ms · CPU submit 7.09 ms · 1280×720 output / 1075×605 internal · AO on / bloom on · 1247 frames",
+  "native": "Complete: 49 fps · median 20.90 ms · p95 21.00 ms · CPU submit 6.98 ms · 1280×720 output / 1280×720 internal · AO on / bloom on · 971 frames",
+  "conditions": "12 live mixed animals, active melee, auto-walk, six-school stress FX, HUD, all post stages, audio/music active. Separate settled 20-second windows; moving scene is not a fixed-camera A/B."
+}

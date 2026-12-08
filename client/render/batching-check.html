@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Pinnacle — batching pixel checks</title><script type="importmap">{"imports":{"three":"/client/vendor/three/build/three.module.js","three/addons/":"/client/vendor/three/examples/jsm/"}}</script><pre id="result">Testing…</pre><script type="module">
+import * as THREE from 'three';import {getTexture} from './assets.js';import {batchStaticWorld} from './static-batches.js';
+const output=document.querySelector('#result');
+try{
+ const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setSize(128,64);renderer.outputColorSpace=THREE.LinearSRGBColorSpace;renderer.info.autoReset=false;
+ const texture=getTexture('tex_wall_masonry');const canvas=texture.image,ctx=canvas.getContext('2d');for(let y=0;y<8;y++)for(let x=0;x<8;x++){ctx.fillStyle=(x+y)%2?'#d8914b':'#4567a8';ctx.fillRect(x*canvas.width/8,y*canvas.height/8,canvas.width/8,canvas.height/8);}texture.needsUpdate=true;
+ const scene=new THREE.Scene(),root=new THREE.Group();scene.add(root,new THREE.AmbientLight(0xffffff,2));
+ for(const [x,rx,ry] of [[1,2,3],[3,5,2]]){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshStandardMaterial({map:getTexture('tex_wall_masonry',rx,ry),roughness:1}));mesh.position.x=x;root.add(mesh);}
+ const camera=new THREE.OrthographicCamera(-2,2,1,-1,.1,10);camera.position.set(2,0,3);const target=new THREE.WebGLRenderTarget(128,64);renderer.setRenderTarget(target);
+ function render(){renderer.info.reset();renderer.render(scene,camera);const bytes=new Uint8Array(128*64*4);renderer.readRenderTargetPixels(target,0,0,128,64,bytes);return {bytes,draws:renderer.info.render.calls};}
+ const a=render();batchStaticWorld(root);const b=render();let max=0;for(let i=0;i<a.bytes.length;i++)max=Math.max(max,Math.abs(a.bytes[i]-b.bytes[i]));if(max>1)throw Error('pixel mapping changed '+max);
+ output.textContent=`PASS original vs batched texture pixels match (${max}/255 maximum difference)\n`;if(a.draws!==2||b.draws!==1)throw Error('draw reduction failed');output.textContent+='PASS two differently tiled surfaces render in one draw\n2 GPU batching checks passed';
+}catch(e){output.textContent+='\nFAIL '+e.message;}
+</script>

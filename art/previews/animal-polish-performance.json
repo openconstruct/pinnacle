@@ -1,0 +1,5 @@
+{
+  "date": "2026-10-11",
+  "result": "Complete: 63 fps · median 13.90 ms · p95 20.90 ms · CPU submit 14.56 ms · 1280×720 output / 832×468 internal · AO on / bloom on · 1259 frames",
+  "conditions": "12 mixed animals, live AI/melee, auto-walk, six-school FX, all post stages, adaptive internal resolution"
+}

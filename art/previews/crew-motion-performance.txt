@@ -1,0 +1,1 @@
+Complete: 61 fps · median 13.90 ms · p95 21.30 ms · CPU submit 6.93 ms · 1280×720 output / 870×490 internal · AO on / bloom on · 1216 frames

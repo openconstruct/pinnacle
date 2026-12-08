@@ -1,0 +1,119 @@
+[
+  {
+    "name": "mesh_foe_centipede",
+    "triangles": 11608,
+    "bones": 125,
+    "footprint": 0.6902763247489929,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_snake",
+    "triangles": 10160,
+    "bones": 18,
+    "footprint": 1.5290117859840393,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_raven",
+    "triangles": 13880,
+    "bones": 12,
+    "footprint": 0.33094412088394165,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_horse",
+    "triangles": 14734,
+    "bones": 17,
+    "footprint": 2.0200673937797546,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_monkey",
+    "triangles": 13360,
+    "bones": 14,
+    "footprint": 0.5926049947738647,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_cobra",
+    "triangles": 10160,
+    "bones": 18,
+    "footprint": 1.4484166204929352,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_crocodile",
+    "triangles": 9784,
+    "bones": 13,
+    "footprint": 2.5817959308624268,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_bee",
+    "triangles": 11748,
+    "bones": 28,
+    "footprint": 0.49193161725997925,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_ape",
+    "triangles": 13915,
+    "bones": 11,
+    "footprint": 1.0699999928474426,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  }
+]

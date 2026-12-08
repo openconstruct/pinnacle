@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>PINNACLE — texture seam &amp; tone test</title>
+<style>
+  body{background:#111;color:#ddd;font:14px/1.5 monospace;margin:24px}
+  h1{font-size:18px;color:#fff}
+  .tex{display:inline-block;margin:16px 18px;vertical-align:top}
+  .tex h3{color:#fff;margin:2px 0 6px}
+  canvas{border:1px solid #444;display:block;margin:4px 0}
+  .cap{font-size:11px;color:#888}
+  .metric{white-space:pre;font-size:12px;margin-top:6px}
+  .PASS{color:#7fd75a}.WARN{color:#e8c35a}.FAIL{color:#ff7a29}
+  #report{white-space:pre;font-size:12px;color:#9f9;margin-top:24px}
+</style>
+</head>
+<body>
+<h1>PINNACLE — texture QA (seam + tone)</h1>
+<div>Each texture shown: 1× original, 3×3 tiled (seams at grid lines), and OFFSET
+(seam moved to the center — any discontinuity shows as a cross). Metrics computed on
+the raw pixels, same thresholds as tools/texqa.py.</div>
+<div id="host"></div>
+<div id="report">REPORT&#10;</div>
+<script>
+const FILES = ["../art/tex/tex_wall_masonry.png", "../art/tex/tex_floor_roughstone.png"];
+const host = document.getElementById("host");
+const report = document.getElementById("report");
+const lum = (r,g,b) => 0.2126*r + 0.7152*g + 0.0722*b;
+
+function metrics(img){
+  const c = document.createElement("canvas");
+  c.width = img.width; c.height = img.height;
+  const x = c.getContext("2d");
+  x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, img.width, img.height).data;
+  const w = img.width, h = img.height;
+  let sx = 0, sy = 0, n = 0, s = 0, s2 = 0, dark = 0, bright = 0;
+  for (let y = 0; y < h; y++){
+    const a = (y*w)*4, b = (y*w + w-1)*4;
+    sx += Math.abs(d[a]-d[b]) + Math.abs(d[a+1]-d[b+1]) + Math.abs(d[a+2]-d[b+2]);
+    for (let xx = 0; xx < w; xx++){
+      const o = (y*w + xx)*4, L = lum(d[o], d[o+1], d[o+2]);
+      s += L; s2 += L*L;
+      if (L < 30) dark++; if (L > 225) bright++;
+    }
+    n += w;
+  }
+  for (let xx = 0; xx < w; xx++){
+    const a = (xx)*4, b = ((h-1)*w + xx)*4;
+    sy += Math.abs(d[a]-d[b]) + Math.abs(d[a+1]-d[b+1]) + Math.abs(d[a+2]-d[b+2]);
+  }
+  let detailSum = 0, detailN = 0;
+  for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) {
+    const a = (y*w+xx)*4, b = a-4, c = a-w*4;
+    for (let k=0; k<3; k++) { detailSum += Math.abs(d[a+k]-(d[b+k]+d[c+k])/2); detailN++; }
+  }
+  const det = detailN ? detailSum/detailN : 0;
+  const mean = s/n, std = Math.sqrt(s2/n - mean*mean);
+  return {sx: sx/(3*h), sy: sy/(3*w), mean, std, det,
+          dark: dark/n*100, bright: bright/n*100};
+}
+
+FILES.forEach(f => {
+  const img = new Image();
+  img.onload = () => {
+    const m = metrics(img);
+    const block = document.createElement("div");
+    block.className = "tex";
+    const t = f.split("/").pop();
+    let html = `<h3>${t}</h3>`;
+    const S = 256;
+    html += `<canvas width="${S}" height="${S}"></canvas><div class="cap">1x original</div>`;
+    html += `<canvas width="${S*3}" height="${S*3}"></canvas><div class="cap">3x3 tiled — look for seams at grid lines</div>`;
+    html += `<canvas width="${S}" height="${S}"></canvas><div class="cap">offset — seam moved to center (cross = bad)</div>`;
+    block.innerHTML = html;
+    host.appendChild(block);
+    const cvs = block.querySelectorAll("canvas");
+    const x0 = cvs[0].getContext("2d"); x0.drawImage(img, 0, 0, S, S);
+    const pat = cvs[1].getContext("2d");
+    const p = pat.createPattern(img, "repeat");
+    pat.fillStyle = p; pat.fillRect(0, 0, S*3, S*3);
+    const off = cvs[2].getContext("2d");
+    off.drawImage(img, S/2 - S, S/2 - S); off.drawImage(img, S/2, S/2 - S);
+    off.drawImage(img, S/2 - S, S/2);     off.drawImage(img, S/2, S/2);
+    const seam = Math.max(m.sx, m.sy);
+    const seamV = seam < 4 ? "PASS" : (seam < 10 ? "WARN" : "FAIL");
+    const toneV = (m.mean >= 70 && m.mean <= 170 && m.dark <= 15 && m.bright <= 5) ? "PASS" : "WARN";
+    const detV = m.det >= 12 ? "PASS" : "WARN";
+    block.querySelector(".metric")?.remove();
+    const met = document.createElement("div");
+    met.className = "metric";
+    met.innerHTML =
+      `seam_x=${m.sx.toFixed(1)} seam_y=${m.sy.toFixed(1)}\n` +
+      `lum mean=${m.mean.toFixed(0)} std=${m.std.toFixed(1)} detail=${m.det.toFixed(1)} dark%=${m.dark.toFixed(1)} bright%=${m.bright.toFixed(1)}\n` +
+      `<span class="${seamV}">SEAM: ${seamV}</span>  <span class="${toneV}">TONE: ${toneV}</span>  <span class="${detV}">DETAIL: ${detV}</span>`;
+    block.appendChild(met);
+    report.textContent += `${t}: seam_x=${m.sx.toFixed(1)} seam_y=${m.sy.toFixed(1)} lum=${m.mean.toFixed(0)} SEAM=${seamV} TONE=${toneV} DETAIL=${detV}\n`;
+  };
+  img.src = f;
+});
+</script>
+</body>
+</html>

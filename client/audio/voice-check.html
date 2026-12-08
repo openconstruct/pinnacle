@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Pinnacle — animal voices</title>
+<style>body{background:#161b20;color:#e8ddd0;font:18px system-ui;padding:40px;max-width:850px}button,select{font:inherit;margin:8px;padding:12px;background:#303943;color:inherit;border:1px solid #687479}pre{white-space:pre-wrap;font:14px monospace;line-height:1.6}</style>
+<h1>Animal voice workshop</h1><p>Formant-shaped calls with breath, pitch movement and stereo distance. Synthetic creature voices, not wildlife recordings.</p>
+<label>Animal <select id="kind"><option>ape</option><option>monkey</option><option>wolf</option><option>tiger</option><option>horse</option><option>raven</option><option>rat</option><option>cobra</option><option>bee</option></select></label>
+<label>Call <select id="mood"><option>idle</option><option>attack</option><option>hurt</option><option>death</option></select></label>
+<label>Position <select id="pos"><option value="center">Nearby</option><option value="left">Left</option><option value="right">Right</option><option value="far">Distant</option></select></label><button id="play">Play call</button><button id="test">Run audio checks</button><pre id="result">Ready. Audition calls or render offline validation.</pre>
+<script type="module">
+import {Audio} from './audio.js';import {AnimalVoices} from './animal-voices.js';
+const audio=new Audio(),you={pos:[0,0,0],yaw:0},positions={center:[0,0,2],left:[4,0,2],right:[-4,0,2],far:[0,0,15]};let serial=0;
+document.querySelector('#play').onclick=()=>{audio.ensure();audio.ambGain.gain.value=0;audio.animals.play(document.querySelector('#kind').value,document.querySelector('#mood').value,positions[document.querySelector('#pos').value],you,++serial);};
+document.querySelector('#test').onclick=async()=>{
+ const result=document.querySelector('#result');result.textContent='Rendering…';let passed=0,peak=0;
+ try{
+  for(const kind of ['ape','monkey','wolf','tiger','horse','raven','rat','cobra','bee']){
+   const ctx=new OfflineAudioContext(2,48000*2,48000),a=new Audio();a.ctx=ctx;a.sfx=ctx.destination;
+   if(!a.animals.play(kind,'attack',[4,0,2],you,3))throw Error(kind+' rejected');
+   const b=await ctx.startRendering(),left=b.getChannelData(0),right=b.getChannelData(1);let energy=0,l=0,r=0;
+   for(let i=0;i<left.length;i++){energy+=left[i]**2+right[i]**2;l+=left[i]**2;r+=right[i]**2;peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));if(!Number.isFinite(left[i]+right[i]))throw Error('nonfinite sample');}
+   if(energy<.00001||l<=r*2||left.slice(-4800).some(x=>Math.abs(x)>.00001))throw Error(kind+' silence, panning or tail failed');
+   passed++;result.textContent+=`\nPASS ${kind}: audible, finite, positioned, silent tail`;
+  }
+  const c=new OfflineAudioContext(2,96000,48000),a=new Audio();a.ctx=c;a.sfx=c.destination;
+  for(let i=0;i<4;i++)if(!a.animals.play('ape','death',[0,0,2],you,i))throw Error('voice limit too low');
+  if(a.animals.play('ape','attack',[0,0,2],you,7))throw Error('voice cap exceeded');
+  const b=await c.startRendering();for(const channel of [0,1])for(const v of b.getChannelData(channel))peak=Math.max(peak,Math.abs(v));
+  if(peak>=.95)throw Error('clipping');passed++;
+  const cleanContext=new OfflineAudioContext(2,96000,48000),cleanupNodes=[];
+  for(const method of ['createOscillator','createGain','createBiquadFilter','createBufferSource']){const original=cleanContext[method].bind(cleanContext);cleanContext[method]=()=>{const node=original(),disconnect=node.disconnect.bind(node);const record={disconnected:false};cleanupNodes.push(record);node.disconnect=(...args)=>{record.disconnected=true;return disconnect(...args);};return node;};}
+  const cleanAudio=new Audio();cleanAudio.ctx=cleanContext;cleanAudio.sfx=cleanContext.destination;
+  cleanAudio.burst({dur:.08});cleanAudio.noise({dur:.10});cleanAudio.sing([110,165],['a','o'],{dur:.12});await cleanContext.startRendering();
+  if(cleanupNodes.length!==19||cleanupNodes.some(n=>!n.disconnected))throw Error('completed synth nodes remain connected');passed++;result.textContent+='\nPASS burst, noise and crew voice release all 19 completed audio nodes';
+  result.textContent+=`\n${passed} audio checks passed · peak ${peak.toFixed(4)} · four simultaneous voices remain below clipping`;
+ }catch(e){result.textContent+='\nFAIL '+e.message;}
+};
+</script>

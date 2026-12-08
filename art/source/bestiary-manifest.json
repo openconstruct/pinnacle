@@ -1,0 +1,98 @@
+[
+  {
+    "name": "mesh_foe_spider",
+    "triangles": 14876,
+    "bones": 31,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_scorpion",
+    "triangles": 13408,
+    "bones": 39,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_ant",
+    "triangles": 11344,
+    "bones": 27,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_giantbeetle",
+    "triangles": 14888,
+    "bones": 28,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_bat",
+    "triangles": 14780,
+    "bones": 11,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_newt",
+    "triangles": 9800,
+    "bones": 14,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_gecko",
+    "triangles": 11888,
+    "bones": 14,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "name": "mesh_foe_iguana",
+    "triangles": 11368,
+    "bones": 14,
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death"
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+Twelve ants: four normal, four fire, four soldier; active AI/player movement; six-school spell stress; real sim/input/HUD/entities/viewmodel/FX/lighting/post/audio/music. AO/bloom on; adaptive quality. 3s warmup, 20s measured.
+Complete: 60 fps · median 16.70 ms · p95 16.80 ms · CPU submit 6.82 ms · 1280×720 output / 1075×605 internal · AO on / bloom on · 1201 frames · stages input/snapshot 0.15 / world 0.26 / entities 0.95 / FX 0.11 / render 5.35 ms · passes beauty/AO/bloom/output/AA/shadow 5.14/0.07/0.10/0.01/0.02/1.13 ms
+Live report after completion: 60 fps · 1075×605 internal · 282 draws · 449,774 triangles / all passes · 12 foes · 7 stress bolts · 114 textures · 425 geometries · audio running / music on
+ANGLE (AMD, AMD Radeon 660M (radeonsi rembrandt LLVM 19.1.7), OpenGL 4.6)
+Scene-specific adaptive average; not native or locked 60 fps or a controlled comparison.

@@ -1,0 +1,2 @@
+Complete: 72 fps · median 13.90 ms · p95 20.90 ms · CPU submit 7.64 ms · 1280×720 output / 922×518 internal · AO on / bloom on · 1441 frames · stages input/snapshot 0.15 / world 0.24 / entities 0.90 / FX 0.13 / render 6.22 ms · passes beauty/AO/bloom/output/AA/shadow 5.97/0.09/0.12/0.01/0.02/1.37 ms
+69 fps · 973×547 internal · 217 draws · 342,932 triangles / all passes · 12 foes · 7 stress bolts · 114 textures · 455 geometries · audio running / music on

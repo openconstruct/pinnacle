@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Pinnacle — stone shader checks</title><script type="importmap">{"imports":{"three":"/client/vendor/three/build/three.module.js"}}</script><pre id="result">Testing…</pre><script type="module">
+import * as THREE from 'three';import {finishWeatheredStone} from './stone-weathering.js';
+const output=document.querySelector('#result');
+try{
+ const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setSize(128,128);renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
+ const target=new THREE.WebGLRenderTarget(128,128),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);camera.position.set(1,1,3);camera.lookAt(1,1,0);
+ const material=finishWeatheredStone(new THREE.MeshStandardMaterial({color:0x999999,roughness:1,metalness:0}));
+ function render(mode){const scene=new THREE.Scene();scene.add(new THREE.AmbientLight(0xffffff,2));
+ if(mode==='whole'){const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);m.position.set(1,1,0);scene.add(m);}
+ else if(mode==='split'){for(const x of [.5,1.5]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,2),material);m.position.set(x,1,0);scene.add(m);}}
+ else{const m=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,2),material,2);for(let i=0;i<2;i++)m.setMatrixAt(i,new THREE.Matrix4().makeTranslation(.5+i,1,0));scene.add(m);}
+ renderer.setRenderTarget(target);renderer.render(scene,camera);const bytes=new Uint8Array(128*128*4);renderer.readRenderTargetPixels(target,0,0,128,128,bytes);scene.traverse(o=>o.geometry?.dispose());return bytes;}
+ const a=render('whole'),b=render('split'),c=render('instance');let passed=0;
+ for(const [name,p] of [['split wall cells',b],['instanced stone piers',c]]){let max=0;for(let i=0;i<a.length;i++)max=Math.max(max,Math.abs(a[i]-p[i]));if(max>1)throw Error(name+' seam difference '+max);passed++;output.textContent+=`\nPASS ${name}: continuous world-space weathering (${max}/255 maximum difference)`;}
+ const channel=a.filter((_,i)=>i%4===0);if(Math.max(...channel)-Math.min(...channel)<15)throw Error('weathering missing');passed++;output.textContent+='\nPASS visible nonuniform stone pigment';
+ const floor=finishWeatheredStone(new THREE.MeshStandardMaterial(),true);if(material.customProgramCacheKey()===floor.customProgramCacheKey())throw Error('floor shader cache alias');passed++;floor.dispose();material.dispose();target.dispose();renderer.dispose();output.textContent+=`\n${passed} GPU stone checks passed`;
+}catch(e){output.textContent+='\nFAIL '+e.message;}
+</script>

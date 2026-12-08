@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {AnimalVoices,animalProfile,voicePlacement} from '../client/audio/animal-voices.js';
+const you={pos:[0,0,0],yaw:0};
+assert.ok(animalProfile('wolf_giant'));assert.equal(animalProfile('crew_acolyte'),null);assert.equal(animalProfile('bot_spider'),null);
+assert.ok(voicePlacement([2,0,0],you).pan<0);assert.ok(voicePlacement([-2,0,0],you).pan>0);assert.equal(voicePlacement([0,0,21],you).gain,0);
+assert.ok(voicePlacement([0,0,15],you).gain<voicePlacement([0,0,2],you).gain);
+console.log('PASS animal classification, directional stereo and distance cutoff');
+const voices=new AnimalVoices({}),calls=[];voices.play=(...args)=>{calls.push(args);return true;};
+const f={id:4,kind:'ape',pos:[0,0,2],hp:10,anim:'idle'},snap={floor:1,you,foes:[f]};
+voices.frame(snap,0);assert.equal(calls.length,0);
+f.anim='attack';voices.frame(snap,100);voices.frame(snap,120);assert.equal(calls.length,1);assert.equal(calls[0][1],'attack');
+f.hp=8;voices.frame(snap,200);assert.equal(calls.length,1);
+f.hp=6;voices.frame(snap,900);assert.equal(calls[1][1],'hurt');
+f.hp=0;voices.frame(snap,920);voices.frame(snap,940);assert.equal(calls[2][1],'death');assert.equal(calls.length,3);
+snap.foes=[];voices.frame(snap,1000);assert.equal(voices.previous.size,0);
+snap.floor=2;snap.foes=[{...f,hp:10}];voices.frame(snap,1100);assert.equal(calls.length,3);
+console.log('PASS attack/hurt/death transitions, cooldown, corpse deduplication and floor cleanup');

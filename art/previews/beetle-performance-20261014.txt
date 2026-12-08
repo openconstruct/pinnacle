@@ -1,0 +1,5 @@
+Twelve giant beetles (beetle_giant), active AI/player movement, six-school spell stress. Actual sim/input/HUD/entities/viewmodel/FX/lighting/post/audio/music. Adaptive graphics, AO/bloom on; 3s warmup + 20s measured.
+Complete: 67 fps · median 13.90 ms · p95 20.90 ms · CPU submit 5.32 ms · 1280×720 output / 1075×605 internal · AO on / bloom on · 1350 frames · stages input/snapshot 0.18 / world 0.21 / entities 0.85 / FX 0.10 / render 3.98 ms · passes beauty/AO/bloom/output/AA/shadow 3.80/0.06/0.09/0.01/0.01/0.89 ms
+Live report after completion: 67 fps · 1075×605 internal · 234 draws · 545,583 triangles / all passes · 12 foes · 6 stress bolts · 114 textures · 417 geometries · audio running / music on
+ANGLE (AMD, AMD Radeon 660M (radeonsi rembrandt LLVM 19.1.7), OpenGL 4.6)
+Scene-specific adaptive average; not native/locked 60 fps or a controlled comparison.

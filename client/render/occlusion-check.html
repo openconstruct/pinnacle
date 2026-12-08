@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Pinnacle depth occlusion checks</title><style>body{background:#171c22;color:#eee;font:16px system-ui;padding:24px}canvas{width:512px;height:512px}pre{white-space:pre-wrap}</style><script type="importmap">{"imports":{"three":"/client/vendor/three/build/three.module.js","three/addons/":"/client/vendor/three/examples/jsm/"}}</script></head><body><h1>Depth occlusion checks</h1><pre id="result">Running GPU checks…</pre><script type="module">
+import * as THREE from 'three';import {SSAOPass} from 'three/addons/postprocessing/SSAOPass.js';import {useSceneDepth} from './depth-occlusion.js';
+const renderer=new THREE.WebGLRenderer();renderer.setSize(512,512);renderer.info.autoReset=false;document.body.append(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(.6,.6,.6);scene.add(new THREE.AmbientLight(0xffffff,2));const mat=new THREE.MeshStandardMaterial({color:0xcccccc,roughness:1});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(8,8),mat);floor.rotation.x=-Math.PI/2;scene.add(floor);const cube=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),mat);cube.position.y=.5;scene.add(cube);
+const camera=new THREE.PerspectiveCamera(50,1,.1,20);camera.position.set(2.5,2,3);camera.lookAt(0,.3,0);
+const ao=new SSAOPass(scene,camera,256,256,8);ao.kernelRadius=.38;ao.minDistance=.001;ao.maxDistance=.065;useSceneDepth(ao);
+const lines=[];function check(name,ok){if(!ok)throw Error(name);lines.push('PASS '+name);}
+try{
+for(const size of [128,256]){
+ const beauty=new THREE.WebGLRenderTarget(size,size),output=new THREE.WebGLRenderTarget(size,size);beauty.depthTexture=new THREE.DepthTexture(size,size,THREE.UnsignedIntType);ao.setSize(size/2,size/2);
+ renderer.setRenderTarget(beauty);renderer.render(scene,camera);const a=new Uint8Array(size*size*4),b=new Uint8Array(size*size*4);renderer.readRenderTargetPixels(beauty,0,0,size,size,a);
+ renderer.info.reset();ao.render(renderer,output,beauty);const draws=renderer.info.render.calls;renderer.readRenderTargetPixels(output,0,0,size,size,b);
+ let dark=0,bright=0,changed=0;for(let i=0;i<a.length;i+=4){if(a[i]-b[i]>3)dark++;if(b[i]>a[i]+3)bright++;if(a[i]!==b[i])changed++;}
+ check('Contact occlusion remains visible at '+size+'px',dark>size*size*.002);
+ check('AO only darkens existing scene at '+size+'px',bright===0);
+ check('AO uses four fullscreen draws with no geometry redraw at '+size+'px',draws===4);
+ ao.copyMaterial.uniforms.tDiffuse.value=output.texture;ao.copyMaterial.blending=THREE.NoBlending;ao.renderPass(renderer,ao.copyMaterial,null);beauty.dispose();output.dispose();
+}
+lines.push('6 GPU depth-occlusion checks passed.');
+}catch(e){lines.push('FAIL '+e.message);}
+document.querySelector('#result').textContent=lines.join('\n');
+</script></body></html>

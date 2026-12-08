@@ -1,0 +1,10 @@
+/* Static gradients, animated opacity: no extra WebGL pass or blur surfaces.
+   Borders have a clear centre and sit beneath the existing HUD. */
+.combat-feedback { position:absolute; inset:0; pointer-events:none; z-index:4; overflow:hidden; }
+.combat-feedback[hidden] { display:none; }
+.combat-feedback > div { position:absolute; inset:0; opacity:0; }
+.combat-feedback [data-feedback="injury"] { background:radial-gradient(ellipse at center,transparent 53%,#911c18 100%); }
+.combat-feedback [data-feedback="poison"] { background:radial-gradient(ellipse at center,transparent 58%,#6c9c36 100%),linear-gradient(0deg,#456b18aa,transparent 14%); }
+.combat-feedback [data-feedback="burn"] { background:radial-gradient(ellipse at center,transparent 57%,#dc5c16 100%),linear-gradient(0deg,#d97a1baa,transparent 12%); }
+.combat-feedback [data-feedback="reward"] { background:radial-gradient(ellipse at center,transparent 66%,#f3d49a 100%); }
+.combat-feedback [data-feedback="hit"] { inset:auto; left:50%; top:50%; width:30px; height:30px; transform:translate(-50%,-50%); background:linear-gradient(45deg,transparent 45%,#f3dcb3 46% 55%,transparent 56%) 0 0/8px 8px,linear-gradient(-45deg,transparent 45%,#f3dcb3 46% 55%,transparent 56%) 100% 0/8px 8px,linear-gradient(-45deg,transparent 45%,#f3dcb3 46% 55%,transparent 56%) 0 100%/8px 8px,linear-gradient(45deg,transparent 45%,#f3dcb3 46% 55%,transparent 56%) 100% 100%/8px 8px; background-repeat:no-repeat; }

@@ -1,0 +1,3 @@
+ANGLE (AMD, AMD Radeon 660M (radeonsi rembrandt LLVM 19.1.7), OpenGL 4.6)
+Complete: 61 fps · median 14.00 ms · p95 21.00 ms · CPU submit 6.37 ms · 1280×720 output / 1075×605 internal · AO on / bloom on · 1228 frames · stages input/snapshot 0.26 / world 0.20 / entities 0.66 / FX 0.06 / render 5.19 ms · passes beauty/AO/bloom/output/AA/shadow 5.00/0.06/0.09/0.01/0.01/1.05 ms
+62 fps · 1075×605 internal · 524 draws · 571,487 triangles / all passes · 12 foes · 6 stress bolts · 5/24 impacts · 130/600 motes · 116 textures · 410 geometries · audio running / music on

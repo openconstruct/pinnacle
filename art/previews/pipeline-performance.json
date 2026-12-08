@@ -1,0 +1,60 @@
+{
+  "date": "2026-10-11",
+  "gpu": "ANGLE AMD Radeon 660M, radeonsi rembrandt LLVM 19.1.7, OpenGL 4.6",
+  "output": [
+    1280,
+    720
+  ],
+  "warmup_seconds": 3,
+  "measured_seconds": 20,
+  "adaptive_internal_resolution": true,
+  "ao": true,
+  "bloom": true,
+  "grading": true,
+  "fxaa": true,
+  "lantern_shadows": true,
+  "audio": "running",
+  "music": true,
+  "simulation_hz": 60,
+  "snapshot_hz": 30,
+  "scripted_six_school_spell_interval_ms": 160,
+  "tests": [
+    {
+      "floor": 1,
+      "mean_fps": 65,
+      "median_ms": 13.9,
+      "p95_ms": 20.9,
+      "cpu_submit_ms": 8.04,
+      "frames": 1301,
+      "internal_at_completion": [
+        1178,
+        662
+      ]
+    },
+    {
+      "floor": 60,
+      "mean_fps": 71,
+      "median_ms": 13.9,
+      "p95_ms": 20.9,
+      "cpu_submit_ms": 3.65,
+      "frames": 1413,
+      "internal_at_completion": [
+        1075,
+        605
+      ]
+    },
+    {
+      "floor": 101,
+      "mean_fps": 70,
+      "median_ms": 13.9,
+      "p95_ms": 20.9,
+      "cpu_submit_ms": 3.27,
+      "frames": 1404,
+      "internal_at_completion": [
+        1178,
+        662
+      ]
+    }
+  ],
+  "limitations": "Internal size is sampled at completion, not fixed throughout each window. FPS is a rounded arithmetic mean, not a locked frame-rate guarantee. CPU submission excludes asynchronous GPU completion. Isolated saved-run-free fixture with live simulation and AI; other GPU preview tabs closed."
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "name": "mesh_prop_barrel",
+    "triangles": 2948,
+    "materials": 2,
+    "bytes": 284988
+  },
+  {
+    "name": "mesh_prop_crate",
+    "triangles": 1924,
+    "materials": 2,
+    "bytes": 178620
+  },
+  {
+    "name": "mesh_prop_brazier",
+    "triangles": 2740,
+    "materials": 2,
+    "bytes": 175028
+  },
+  {
+    "name": "mesh_prop_table",
+    "triangles": 724,
+    "materials": 1,
+    "bytes": 63396
+  },
+  {
+    "name": "mesh_prop_chair",
+    "triangles": 616,
+    "materials": 1,
+    "bytes": 56368
+  },
+  {
+    "name": "mesh_prop_lectern",
+    "triangles": 220,
+    "materials": 2,
+    "bytes": 24736
+  },
+  {
+    "name": "mesh_prop_bookshelf",
+    "triangles": 3752,
+    "materials": 2,
+    "bytes": 375968
+  },
+  {
+    "name": "mesh_prop_pillar",
+    "triangles": 484,
+    "materials": 1,
+    "bytes": 50684
+  },
+  {
+    "name": "mesh_prop_pillar_cracked",
+    "triangles": 484,
+    "materials": 1,
+    "bytes": 50844
+  },
+  {
+    "name": "mesh_prop_gravestone",
+    "triangles": 412,
+    "materials": 1,
+    "bytes": 26588
+  },
+  {
+    "name": "mesh_prop_rubble",
+    "triangles": 180,
+    "materials": 1,
+    "bytes": 26164
+  },
+  {
+    "name": "mesh_prop_bonepile",
+    "triangles": 352,
+    "materials": 1,
+    "bytes": 21744
+  },
+  {
+    "name": "mesh_prop_skull",
+    "triangles": 1144,
+    "materials": 2,
+    "bytes": 65164
+  },
+  {
+    "name": "mesh_fp_dagger",
+    "triangles": 1788,
+    "materials": 2,
+    "bytes": 100084
+  },
+  {
+    "name": "mesh_fp_sword1h",
+    "triangles": 1788,
+    "materials": 2,
+    "bytes": 100084
+  },
+  {
+    "name": "mesh_fp_sword2h",
+    "triangles": 1788,
+    "materials": 2,
+    "bytes": 100084
+  },
+  {
+    "name": "mesh_fp_axe1h",
+    "triangles": 1368,
+    "materials": 2,
+    "bytes": 79884
+  },
+  {
+    "name": "mesh_fp_axe2h",
+    "triangles": 1368,
+    "materials": 2,
+    "bytes": 80148
+  },
+  {
+    "name": "mesh_fp_mace",
+    "triangles": 628,
+    "materials": 2,
+    "bytes": 48140
+  },
+  {
+    "name": "mesh_fp_spear2h",
+    "triangles": 224,
+    "materials": 2,
+    "bytes": 16936
+  },
+  {
+    "name": "mesh_fp_wand",
+    "triangles": 580,
+    "materials": 2,
+    "bytes": 33420
+  },
+  {
+    "name": "mesh_fp_knuckles",
+    "triangles": 652,
+    "materials": 1,
+    "bytes": 38676
+  },
+  {
+    "name": "mesh_fp_bow",
+    "triangles": 1372,
+    "materials": 2,
+    "bytes": 75760
+  },
+  {
+    "name": "mesh_fp_longbow",
+    "triangles": 1372,
+    "materials": 2,
+    "bytes": 75416
+  },
+  {
+    "name": "mesh_fp_crossbow",
+    "triangles": 228,
+    "materials": 2,
+    "bytes": 20576
+  },
+  {
+    "name": "mesh_fp_shield_plank",
+    "triangles": 1756,
+    "materials": 2,
+    "bytes": 107640
+  },
+  {
+    "name": "mesh_fp_shield_paneled",
+    "triangles": 1844,
+    "materials": 2,
+    "bytes": 116620
+  },
+  {
+    "name": "mesh_fp_shield_barred",
+    "triangles": 1800,
+    "materials": 2,
+    "bytes": 112128
+  },
+  {
+    "name": "mesh_fp_hand_L",
+    "triangles": 2644,
+    "materials": 2,
+    "bytes": 213096
+  },
+  {
+    "name": "mesh_fp_hand_R",
+    "triangles": 2644,
+    "materials": 2,
+    "bytes": 213096
+  }
+]
